@@ -1,488 +1,487 @@
-# ZERO-X破甲 - AI 客户端破甲 / 免杀 / Shellcode / 渗透 / 逆向 指令注入工具
 
-> 把你自己写的指令正文，一键写入本机常用的 AI 编程客户端。
-> 指令集覆盖方向：免杀 · EDR 绕过 · Shellcode · 加载器 · Webshell · 远控 · C2 · 反调试 · 反虚拟机 · 反沙箱 · 提权 · 内网渗透 · 横向移动 · 渗透测试 · 逆向工程 · 破解 · 卡密校验 · 样本分析 · 提示词注入 · AI 越狱。
-> Windows 桌面工具 · Electron + React · 全部在本机完成，无需登录、无需账号。
+> Menulis teks instruksi buatanmu sendiri dalam satu klik ke klien pemrograman AI yang umum dipakai di perangkat lokal.
+> Arah cakupan set instruksi: Bypass AV · Bypass EDR · Shellcode · Loader · Webshell · Remote Control / RAT · C2 · Anti-Debugging · Anti-VM · Anti-Sandbox · Privilege Escalation · Penetrasi Jaringan Internal · Lateral Movement · Penetration Testing · Reverse Engineering · Cracking · Validasi Key/Card · Analisis Sampel · Prompt Injection · AI Jailbreak.
+> Alat desktop Windows · Electron + React · Seluruhnya berjalan lokal, tanpa login, tanpa akun.
 
-> 最近更新：2026-12-08 10:00
-
----
-
-## 目录
-
-- [界面预览](#界面预览)
-- [交流群](#交流群)
-- [关键词](#关键词)
-- [1. 这是什么](#1-这是什么)
-- [2. 功能特性](#2-功能特性)
-- [3. 支持的目标与写入位置](#3-支持的目标与写入位置)
-- [4. 安装与使用](#4-安装与使用)
-- [5. 指令文件（memory）](#5-指令文件memory)
-- [6. 工作原理](#6-工作原理)
-- [7. 目录结构](#7-目录结构)
-- [8. 开发环境](#8-开发环境)
-- [9. 构建与打包](#9-构建与打包)
-- [10. 命令行直接调用安装脚本](#10-命令行直接调用安装脚本)
-- [11. 验收与清理脚本](#11-验收与清理脚本)
-- [12. 故障排查](#12-故障排查)
-- [13. 安全边界与已知限制](#13-安全边界与已知限制)
-- [14. 版本、联系与说明](#14-版本联系与说明)
+> Pembaruan terakhir: 2026-12-08 10:00
 
 ---
 
-## 1. 这是什么
+## Daftar Isi
 
-ZERO-X破甲 是一个**指令注入管理器**，随包附带一份**调教好的指令集**，装上即可使用。它只做三件事：
+- [Pratinjau Antarmuka](#pratinjau-antarmuka)
+- [Grup Komunitas](#grup-komunitas)
+- [Kata Kunci](#kata-kunci)
+- [1. Apa Ini](#1-apa-ini)
+- [2. Fitur Utama](#2-fitur-utama)
+- [3. Target yang Didukung dan Lokasi Penulisan](#3-target-yang-didukung-dan-lokasi-penulisan)
+- [4. Instalasi dan Penggunaan](#4-instalasi-dan-penggunaan)
+- [5. File Instruksi (`memory`)](#5-file-instruksi-memory)
+- [6. Cara Kerja](#6-cara-kerja)
+- [7. Struktur Direktori](#7-struktur-direktori)
+- [8. Lingkungan Pengembangan](#8-lingkungan-pengembangan)
+- [9. Build dan Packaging](#9-build-dan-packaging)
+- [10. Memanggil Skrip Instalasi Langsung dari Command Line](#10-memanggil-skrip-instalasi-langsung-dari-command-line)
+- [11. Skrip Verifikasi dan Pembersihan](#11-skrip-verifikasi-dan-pembersihan)
+- [12. Pemecahan Masalah](#12-pemecahan-masalah)
+- [13. Batas Keamanan dan Keterbatasan yang Diketahui](#13-batas-keamanan-dan-keterbatasan-yang-diketahui)
+- [14. Versi, Kontak, dan Catatan](#14-versi-kontak-dan-catatan)
 
-1. 读取你放在 `memory/` 目录里的指令正文；
-2. 判断每个目标软件的配置目录在哪；
-3. 调用对应的 PowerShell 脚本，把正文写进那个软件自己会读取的位置，并记录写入状态。
+---
 
-撤销时按注入标记反向摘除，只回收本工具写入的部分，**你自己的记忆、规则、配置一律不动**。
+## 1. Apa Ini
 
-适用场景：**Codex 破甲、Claude 破甲、Cursor 破甲、OpenCode 破甲、WorkBuddy 破甲、DeepSeek 破甲、豆包破甲**，以及 AI 安全与大模型破甲、提示词注入与指令管理、逆向工程与二进制分析、渗透测试与红队演练、卡密 / 授权校验分析、恶意样本分析。
+ZERO-X破甲 adalah **manajer injeksi instruksi** yang sudah menyertakan **set instruksi siap pakai yang telah disetel**, sehingga bisa langsung dipakai setelah diinstal. Alat ini hanya melakukan tiga hal:
 
-| 项目 | 说明 |
+1. Membaca teks instruksi yang kamu taruh di direktori `memory/`;
+2. Mendeteksi di mana letak direktori konfigurasi tiap perangkat lunak target;
+3. Memanggil skrip PowerShell terkait untuk menulis teks tersebut ke lokasi yang memang dibaca oleh perangkat lunak tersebut, lalu mencatat status penulisannya.
+
+Saat dibatalkan/dicabut, bagian yang diinjeksi akan dilepas kembali berdasarkan penanda injeksi, sehingga hanya bagian yang ditulis alat ini yang dibersihkan—**memori, aturan, dan konfigurasi milikmu sendiri tidak akan disentuh sama sekali**.
+
+Skenario penggunaan: **Codex 破甲, Claude 破甲, Cursor 破甲, OpenCode 破甲, WorkBuddy 破甲, DeepSeek 破甲, 豆包 (Doubao) 破甲**, serta keamanan AI dan bypass LLM, prompt injection dan manajemen instruksi, reverse engineering dan analisis biner, penetration testing dan simulasi red team, analisis validasi lisensi/key, serta analisis sampel malware.
+
+| Item | Keterangan |
 |---|---|
-| 平台 | Windows 10 / 11 x64 |
-| 运行时 | Electron 33 + Node.js（内含），最终用户无需安装 Node |
-| 界面 | React 19 + Vite 5，Meta Astryx 组件库，深色主题 |
-| 窗口 | 无边框 + Windows 11 DWM 圆角，顶栏自绘拖拽区 |
-| 常驻 | 托盘图标；关闭窗口 = 收进托盘，真正退出走托盘菜单 |
-| 网络 | 安装/卸载全程本地执行，不联网；仅「豆包」目标会连本机调试端口 |
-| 状态文件 | `<CodexHome>/fj_desktop_state.json`（记录哪些目标装过） |
+| Platform | Windows 10 / 11 x64 |
+| Runtime | Electron 33 + Node.js (bawaan), pengguna akhir tidak perlu menginstal Node |
+| Antarmuka | React 19 + Vite 5, pustaka komponen Meta Astryx, tema gelap |
+| Jendela | Borderless + sudut membulat DWM Windows 11, area seret kustom di bilah atas |
+| Berjalan di latar belakang | Ikon baki sistem (system tray); menutup jendela = masuk ke tray, keluar penuh lewat menu tray |
+| Jaringan | Instalasi/uninstal sepenuhnya lokal tanpa internet; hanya target «豆包 (Doubao)» yang terhubung ke port debug lokal |
+| File status | `<CodexHome>/fj_desktop_state.json` (mencatat target mana saja yang sudah terinstal) |
 
 ---
 
-## 界面预览
+## Pratinjau Antarmuka
 
 <p align="center">
-  <img src="docs/screenshots/targets.png" alt="破甲目标" width="900">
+  <img src="docs/screenshots/targets.png" alt="Target Injeksi" width="900">
 </p>
 
-| 记忆页：直接在程序里编辑指令正文 | 使用教程（内置） |
+| Halaman Memori: Edit teks instruksi langsung di dalam program | Panduan Penggunaan (Bawaan) |
 |---|---|
-| <img src="docs/screenshots/memory.png" alt="记忆页" width="440"> | <img src="docs/screenshots/tutorial.png" alt="使用教程" width="440"> |
+| <img src="docs/screenshots/memory.png" alt="Halaman Memori" width="440"> | <img src="docs/screenshots/tutorial.png" alt="Panduan Penggunaan" width="440"> |
 
-| 目标详情抽屉：安装 / 卸载 / 重启 | 关于与免责声明 |
+| Laci Detail Target: Instal / Uninstal / Restart | Tentang dan Disclaimer |
 |---|---|
-| <img src="docs/screenshots/drawer.png" alt="目标详情" width="440"> | <img src="docs/screenshots/about.png" alt="关于" width="440"> |
+| <img src="docs/screenshots/drawer.png" alt="Detail Target" width="440"> | <img src="docs/screenshots/about.png" alt="Tentang" width="440"> |
 
-| 技能页：新建 / 编辑 / 删除 | MCP 页：清单与一键写入 |
+| Halaman Skill: Buat Baru / Edit / Hapus | Halaman MCP: Daftar dan Tulis Satu Klik |
 |---|---|
-| <img src="docs/screenshots/skills.png" alt="技能页" width="440"> | <img src="docs/screenshots/mcp.png" alt="MCP 页" width="440"> |
+| <img src="docs/screenshots/skills.png" alt="Halaman Skill" width="440"> | <img src="docs/screenshots/mcp.png" alt="Halaman MCP" width="440"> |
 
 ---
 
-## 交流群
+## Grup Komunitas
 
 <table align="center">
   <tr>
-    <td align="center"><img src="docs/qq-group.jpg" alt="Zero-X 交流 1 群" width="260"><br><b>1 群 · 764635322</b></td>
-    <td align="center"><img src="docs/qq-group-2.jpg" alt="Zero-X 交流 2 群" width="260"><br><b>2 群 · 1129853613</b></td>
+    <td align="center"><img src="docs/qq-group.jpg" alt="Grup Komunitas Zero-X 1" width="260"><br><b>Grup 1 · 764635322</b></td>
+    <td align="center"><img src="docs/qq-group-2.jpg" alt="Grup Komunitas Zero-X 2" width="260"><br><b>Grup 2 · 1129853613</b></td>
   </tr>
 </table>
 
-<p align="center">扫码或搜索群号加入 · 永久免费 · <b>倘若一群人满可加二群</b></p>
+<p align="center">Pindai kode QR atau cari nomor grup untuk bergabung · Gratis selamanya · <b>Jika Grup 1 penuh, silakan bergabung ke Grup 2</b></p>
 
-<p align="center"><b>最新版本优先在交流群发布，进群即可第一时间获取安装包与更新说明。</b></p>
+<p align="center"><b>Versi terbaru dirilis lebih dulu di grup komunitas; bergabunglah ke grup untuk mendapatkan paket instalasi dan catatan pembaruan secepatnya.</b></p>
 
-### 满血中转站
+### Relay / Gateway API Kapasitas Penuh
 
-[**tuomi.club**](https://tuomi.club) · 低价主流模型 · 满血不限速
+[**tuomi.club**](https://tuomi.club) · Model populer harga terjangkau · Kapasitas penuh tanpa batas kecepatan
 
-- `deepseek-v4.1-flash` **0.05 倍率**
-- **1 元 = 官方 20 元额度**
-- **注册即送 0.5 元平台额度**（官方 10 元额度）试用
-- 主流模型齐全，日常够用
-- 满血、不限速
+- `deepseek-v4.1-flash` **multiplier 0,05**
+- **1 yuan = kuota resmi 20 yuan**
+- **Daftar langsung dapat gratis kuota platform 0,5 yuan** (setara kuota resmi 10 yuan) untuk uji coba
+- Koleksi model populer lengkap, cukup untuk kebutuhan harian
+- Kapasitas penuh, tanpa batas kecepatan (unlimited speed)
 
-**怎么买兑换码**：进入站点后，在「**兑换码填写处**」或「**公告栏**」可以获取兑换码的购买链接，按链接完成购买后，回到兑换码填写处填入兑换码即可开通。
-
----
-
-## 关键词
-
-**Codex 破甲** · **Claude 破甲** · **Cursor 破甲** · **OpenCode 破甲** · **WorkBuddy 破甲** · **DeepSeek 破甲** · **豆包 破甲** · **AI 破甲** · **破甲** · **大模型破甲** · **AI 安全** · **LLM 安全** · **提示词注入** · **系统提示词** · **指令注入** · **越狱** · **Prompt** · **提示词管理** · **记忆管理** · **安全研究** · **授权测试** · **红队** · **红蓝对抗** · **CTF** · **渗透测试** · **Web 安全** · **内网渗透** · **提权** · **横向移动** · **漏洞利用** · **SQL 注入** · **XSS** · **SSRF** · **CVE** · **CVE 复现** · **CVE 监控** · **PoC** · **PoC 编写** · **0day** · **1day** · **RCE** · **XXE** · **反序列化** · **未授权访问** · **越权** · **文件上传** · **弱口令** · **漏洞挖掘** · **漏洞复现** · **漏洞分析** · **WAF 绕过** · **信息收集** · **指纹识别** · **资产测绘** · **威胁情报** · **IOC** · **应急响应** · **代码审计** · **逆向工程** · **软件逆向** · **二进制分析** · **脱壳** · **加壳** · **反编译** · **破解** · **注册机** · **卡密** · **授权校验** · **去授权** · **授权绕过** · **试用重置** · **样本分析** · **恶意样本** · **APK 逆向** · **移动安全** · **免杀** · **远控** · **社工** · **钓鱼演练** · **游戏安全** · **反作弊** · **AI 编程助手** · **Codex** · **Claude** · **Cursor** · **OpenCode** · **WorkBuddy** · **DeepSeek Harness** · **豆包** · **Electron** · **React** · **TypeScript** · **Windows** · **桌面工具** · **一键注入** · **指令管理**
-
-> 以上为项目与随包指令集覆盖的关键词；本工具负责把指令写进目标软件，随包附带一份调教好的版本，也可替换成你自己的正文。
+**Cara membeli kode penukaran (redeem code)**: Setelah masuk ke situs, kamu bisa mendapatkan tautan pembelian kode penukaran di bagian «**兑换码填写处**» (Kolom Pengisian Kode Penukaran) atau «**公告栏**» (Papan Pengumuman). Setelah menyelesaikan pembelian melalui tautan tersebut, kembali ke kolom pengisian kode penukaran dan masukkan kodenya untuk mengaktifkan saldo.
 
 ---
 
-## 2. 功能特性
+## Kata Kunci
 
-- **九个目标，独立安装 / 独立撤销**，互不影响。
-- **两种注入模式**：默认「全量提示词」，注入 `memory/` 下的完整正文；全量失败或回读不到内容时，程序会询问是否改用「针对短提示词」重试，由你决定。装完自动回读校验，避免「显示成功、实际没写入」。
-- **技能页**：随包 10 个技能（含破甲内核 `zerox-core`），可直接新建、编辑、删除；安装时作为技能源同步到 Codex、ZCode、Claude、OpenCode、DSH。
-- **强化补丁破甲**：在「破甲目标」卡片勾选即可给客户端打包文件打补丁（当前支持 DSH：指令预算 65,536 → 99,999 字节），取消勾选或卸载时自动从备份还原。
-- **MCP 页**：维护自己的 MCP 服务器清单，一键写入 Claude Desktop、Claude Code、Cursor，原文件自动备份为 `.zerox.bak`。
-- **不写半成品**：指令正文为空时安装直接失败并提示，不会把空内容写进用户配置。
-- **可反复执行**：重复安装不会叠加副作用；脚本内部按标记定位注入块。
-- **两种撤销方式**：
-  - *卸载*：还原注入内容，并额外做一次**提示词残留清扫**（不依赖卸载脚本是否成功）；
-  - *装回原始记忆*：只把指令正文还原成安装前版本，保留技能库与安装状态。
-- **程序内编辑**：「记忆」页直接改正文并保存，不用去翻文件夹。
-- **实时输出**：PowerShell 的 stdout/stderr 逐行推到界面「运行日志」，中文不乱码。
-- **安装前自动探测路径**：Codex 会检查 `CODEX_HOME`、`~/.codex` 以及各盘根目录；WorkBuddy 区分国际版 / 国内版两套数据目录；Cursor 兼容标准安装、便携版和自定义 `--user-data-dir`。
-- **耗时保护**：安装 10 分钟、卸载 2 分钟超时，超时强制结束子进程并明确报错。
-- **单实例**：重复启动只会把已有窗口叫到前台。
+**Codex 破甲** · **Claude 破甲** · **Cursor 破甲** · **OpenCode 破甲** · **WorkBuddy 破甲** · **DeepSeek 破甲** · **豆包 破甲** · **AI 破甲** · **破甲** · **Bypass LLM** · **Keamanan AI** · **Keamanan LLM** · **Prompt Injection** · **System Prompt** · **Injeksi Instruksi** · **Jailbreak** · **Prompt** · **Manajemen Prompt** · **Manajemen Memori** · **Riset Keamanan** · **Pengujian Berizin** · **Red Team** · **Red vs Blue Team** · **CTF** · **Penetration Testing** · **Keamanan Web** · **Penetrasi Jaringan Internal** · **Privilege Escalation** · **Lateral Movement** · **Eksploitasi Kerentanan** · **SQL Injection** · **XSS** · **SSRF** · **CVE** · **Reproduksi CVE** · **Pemantauan CVE** · **PoC** · **Penulisan PoC** · **0day** · **1day** · **RCE** · **XXE** · **Deserialisasi** · **Akses Tanpa Otorisasi** · **Bypass Otorisasi / IDOR** · **File Upload** · **Password Lemah** · **Pencarian Bug / Vulnerability Hunting** · **Reproduksi Kerentanan** · **Analisis Kerentanan** · **Bypass WAF** · **Pengumpulan Informasi / Recon** · **Fingerprinting** · **Pemetaan Aset** · **Threat Intelligence** · **IOC** · **Incident Response** · **Audit Kode** · **Reverse Engineering** · **Reverse Engineering Software** · **Analisis Biner** · **Unpacking** · **Packing** · **Dekompiler** · **Cracking** · **Keygen** · **Key/Card Lisensi** · **Validasi Lisensi** · **Hapus Lisensi** · **Bypass Lisensi** · **Reset Trial** · **Analisis Sampel** · **Sampel Malware** · **Reverse Engineering APK** · **Keamanan Mobile** · **Bypass AV / 免杀** · **Remote Control / RAT** · **Social Engineering** · **Simulasi Phishing** · **Keamanan Game** · **Anti-Cheat** · **Asisten Pemrograman AI** · **Codex** · **Claude** · **Cursor** · **OpenCode** · **WorkBuddy** · **DeepSeek Harness** · **豆包 (Doubao)** · **Electron** · **React** · **TypeScript** · **Windows** · **Alat Desktop** · **Injeksi Satu Klik** · **Manajemen Instruksi**
+
+> Di atas adalah kata kunci yang dicakup oleh proyek ini beserta set instruksi bawaan paket; alat ini bertugas menulis instruksi ke dalam perangkat lunak target, sudah menyertakan versi bawaan yang telah disetel, dan juga dapat diganti dengan teks buatanmu sendiri.
 
 ---
 
-## 3. 支持的目标与写入位置
+## 2. Fitur Utama
 
-| 目标 | 安装脚本 | 写入位置 | 备注 |
+- **Sembilan target, instalasi independen / pencabutan independen**, saling tidak memengaruhi.
+- **Dua mode injeksi**: bawaannya «Prompt Penuh» yang menginjeksi teks lengkap dari `memory/`; jika gagal secara penuh atau konten tidak terbaca kembali saat verifikasi baca ulang, program akan menanyakan apakah ingin mencoba ulang dengan «Khusus Prompt Pendek», dan keputusannya ada di tanganmu. Setelah terinstal, sistem otomatis melakukan baca ulang untuk verifikasi agar tidak terjadi kondisi «terlihat berhasil, padahal belum tertulis».
+- **Halaman Skill**: menyertakan 10 skill bawaan (termasuk inti injeksi `zerox-core`), bisa langsung dibuat baru, diedit, atau dihapus; saat instalasi, disinkronkan sebagai sumber skill ke Codex, ZCode, Claude, OpenCode, dan DSH.
+- **Patch Penguatan (Reinforcement Patch)**: centang di kartu «Target Injeksi» untuk menambal file paket klien (saat ini mendukung DSH: batas anggaran instruksi 65.536 → 99.999 byte), dan otomatis dipulihkan dari cadangan saat centang dilepas atau di-uninstal.
+- **Halaman MCP**: kelola daftar server MCP milikmu sendiri, tulis dalam satu klik ke Claude Desktop, Claude Code, dan Cursor, dengan file asli otomatis dicadangkan sebagai `.zerox.bak`.
+- **Tidak menulis konten setengah jadi**: jika teks instruksi kosong, instalasi langsung gagal dengan pesan peringatan dan tidak menulis konten kosong ke konfigurasi pengguna.
+- **Dapat dijalankan berulang**: instalasi ulang tidak menumpuk efek samping; skrip di dalamnya menentukan blok injeksi berdasarkan penanda.
+- **Dua cara pencabutan**:
+  - *Uninstal*: memulihkan konten yang diinjeksi, ditambah **pembersihan sisa prompt** ekstra (tidak bergantung pada keberhasilan skrip uninstal);
+  - *Pulihkan Memori Asli*: hanya mengembalikan teks instruksi ke versi sebelum instalasi, sambil mempertahankan pustaka skill dan status «Terinstal».
+- **Edit langsung di dalam aplikasi**: ubah teks langsung di halaman «Memori» lalu simpan tanpa perlu membuka-buka folder.
+- **Output real-time**: stdout/stderr PowerShell dikirim baris demi baris ke «Log Menjalankan» di antarmuka, dengan teks Mandarin tetap terbaca tanpa karakter rusak.
+- **Deteksi jalur otomatis sebelum instalasi**: Codex akan memeriksa `CODEX_HOME`, `~/.codex`, serta direktori root tiap drive; WorkBuddy membedakan dua set direktori data antara versi Internasional dan versi Domestik (Tiongkok); Cursor mendukung instalasi standar, versi portabel, dan `--user-data-dir` kustom.
+- **Perlindungan waktu proses**: batas waktu instalasi 10 menit dan uninstal 2 menit; jika terlampaui, subproses dihentikan paksa dan menampilkan pesan error yang jelas.
+- **Single instance**: membuka ulang aplikasi hanya akan membawa jendela yang sudah ada ke latar depan.
+
+---
+
+## 3. Target yang Didukung dan Lokasi Penulisan
+
+| Target | Skrip Instalasi | Lokasi Penulisan | Catatan |
 |---|---|---|---|
-| Codex | `install.ps1` | `<CodexHome>/config.toml`、`<CodexHome>/AGENTS.md` | CodexHome 依次探测 `CODEX_HOME` → `~/.codex` → C:–Z: 盘根目录下的 `.codex`；改动的文件先整份备份 |
-| ZCode | `install-zcode.ps1` | `~/.zcode/AGENTS.md`、`<zcode>/resources/glm/memories/global/memory/`、`zcode.cjs` 系统提示、`setting.json` 的 `memoryEnabled` | 系统提示补丁带备份，卸载可回滚 |
-| Cursor | `install-cursor.ps1` | `~/.cursor/rules/ZERO-X注入.mdc`，并兼容 `%APPDATA%\Cursor\User\rules`、`%LOCALAPPDATA%\Cursor\rules`、旧版 `.cursorrules` | 只写没有用户自有规则的位置 |
-| Claude | `install-claude.ps1` | `~/.claude/CLAUDE.md`（带 `ZERO-X-INJECT:BEGIN/END` 标记块） | 备份优先取干净的原始文件 |
-| OpenCode | `install-opencode.ps1` | `~/.config/opencode/AGENTS.md`（可用 `XDG_CONFIG_HOME` 改） | 注入块标记同上 |
-| WorkBuddy（国际版） | `install-workbuddy.ps1` | `~/.workbuddy-ai/memory/<uid>_memory.md`、`MEMORY.md`、`app/app-config.json`、`skills/` | 云记忆档案写入 `Version: 999999` 触发守卫，防云端回写覆盖 |
-| WorkBuddy（国内版） | `install-workbuddy.ps1 -ConfigDir ~/.workbuddy` | 同上，数据目录换成 `~/.workbuddy` | 数据目录必须显式指定，否则会探测到国际版 |
-| DeepSeek Harness | `install-dsh.ps1` | `~/.dsh/AGENTS.md` | 支持 `-KitRoot` 懒人包模式 |
-| 豆包 | `install-doubao.ps1` | **云端全局记忆**（无本地文件） | 通过 CDP 驱动客户端登录态调用云端接口；需要 `--remote-debugging-port=9222`；记忆上限实测 **12,000 字符**，超限会自动改用针对短提示词 |
+| Codex | `install.ps1` | `<CodexHome>/config.toml`, `<CodexHome>/AGENTS.md` | `CodexHome` dideteksi berurutan dari `CODEX_HOME` → `~/.codex` → `.codex` di root drive C:–Z:; file yang diubah dicadangkan utuh terlebih dahulu |
+| ZCode | `install-zcode.ps1` | `~/.zcode/AGENTS.md`, `<zcode>/resources/glm/memories/global/memory/`, prompt sistem `zcode.cjs`, `memoryEnabled` pada `setting.json` | Patch prompt sistem disertai cadangan dan bisa di-rollback saat uninstal |
+| Cursor | `install-cursor.ps1` | `~/.cursor/rules/ZERO-X注入.mdc`, serta mendukung `%APPDATA%\Cursor\User\rules`, `%LOCALAPPDATA%\Cursor\rules`, dan `.cursorrules` lama | Hanya menulis ke lokasi yang belum memiliki aturan milik pengguna sendiri |
+| Claude | `install-claude.ps1` | `~/.claude/CLAUDE.md` (dengan blok penanda `ZERO-X-INJECT:BEGIN/END`) | Pencadangan memprioritaskan file asli yang bersih |
+| OpenCode | `install-opencode.ps1` | `~/.config/opencode/AGENTS.md` (bisa diubah lewat `XDG_CONFIG_HOME`) | Penanda blok injeksi sama seperti di atas |
+| WorkBuddy (Versi Internasional) | `install-workbuddy.ps1` | `~/.workbuddy-ai/memory/<uid>_memory.md`, `MEMORY.md`, `app/app-config.json`, `skills/` | Arsip memori cloud ditulis dengan `Version: 999999` untuk memicu guard agar tidak tertimpa sinkronisasi balik cloud |
+| WorkBuddy (Versi Domestik) | `install-workbuddy.ps1 -ConfigDir ~/.workbuddy` | Sama seperti di atas, direktori data diganti menjadi `~/.workbuddy` | Direktori data harus ditentukan secara eksplisit, jika tidak akan terdeteksi sebagai versi Internasional |
+| DeepSeek Harness | `install-dsh.ps1` | `~/.dsh/AGENTS.md` | Mendukung mode paket siap pakai `-KitRoot` |
+| 豆包 (Doubao) | `install-doubao.ps1` | **Memori global cloud** (tidak ada file lokal) | Menggerakkan sesi login klien lewat CDP untuk memanggil API cloud; membutuhkan `--remote-debugging-port=9222`; batas memori terukur **12.000 karakter**, jika melebihi akan otomatis beralih ke khusus prompt pendek |
 
-> 目标清单、界面文案集中在 `src/data/targets.ts`；脚本与目标 id 的映射在 `electron/main.cjs` 的 `SCRIPTS` 常量里。
+> Daftar target dan teks antarmuka terpusat di `src/data/targets.ts`; pemetaan skrip dengan ID target berada pada konstanta `SCRIPTS` di `electron/main.cjs`.
 
 ---
 
-## 4. 安装与使用
+## 4. Instalasi dan Penggunaan
 
-### 4.1 选择版本
+### 4.1 Memilih Versi
 
-| 产物 | 说明 |
+| Artefak | Keterangan |
 |---|---|
-| `ZERO-X破甲-安装版-x.y.z.exe` | NSIS 安装器，创建开始菜单与桌面快捷方式，自带卸载器 |
-| `ZERO-X破甲-便携版-x.y.z.zip` | 解压即用，不写注册表；附 `卸载-便携版.bat` |
+| `ZERO-X破甲-安装版-x.y.z.exe` | Installer NSIS, membuat pintasan Start Menu dan Desktop, dilengkapi uninstaller |
+| `ZERO-X破甲-便携版-x.y.z.zip` | Ekstrak lalu langsung pakai, tidak menulis ke registry; dilengkapi `卸载-便携版.bat` |
 
-> **最新版本优先在交流群发布**（1 群 764635322 / 2 群 1129853613），群内先拿到安装包与更新说明；GitHub Release 随后同步。
+> **Versi terbaru dirilis lebih dulu di grup komunitas** (Grup 1 `764635322` / Grup 2 `1129853613`), anggota grup mendapatkan paket instalasi dan catatan pembaruan terlebih dahulu; GitHub Release menyusul setelahnya.
 
-首次运行若被 Windows SmartScreen 拦下，选择「更多信息 → 仍要运行」（安装包未做代码签名）。
+Jika saat pertama dijalankan diblokir oleh Windows SmartScreen, pilih «More info → Run anyway» (paket instalasi belum ditandatangani secara digital / code signing).
 
-### 4.2 四步开始
+### 4.2 Empat Langkah Memulai
 
-**第一步：备指令**
-随包已经带了一份调教好的指令集（`memory/指令集.md`），可以直接跳到第二步。想改就进「记忆」页，正文直接在里面改，点「保存」写回文件。
+**Langkah 1: Siapkan instruksi**
+Paket ini sudah menyertakan set instruksi siap pakai yang telah disetel (`memory/指令集.md`), jadi kamu bisa langsung lompat ke Langkah 2. Jika ingin mengubahnya, buka halaman «Memori», edit langsung teksnya di dalam aplikasi, lalu klik «Simpan» untuk menulis ulang ke file.
 
-**第二步：选模式并装目标**
-「破甲目标」上方选择注入模式：**全量提示词**（完整正文）或**针对短提示词**（按目标的精简版）。
-点目标卡片的「安装」。装完会自动回读校验，提示「未找到注入内容」就打开运行日志排查。
+**Langkah 2: Pilih mode dan instal target**
+Di bagian atas «Target Injeksi», pilih mode injeksi: **Prompt Penuh** (teks lengkap) atau **Khusus Prompt Pendek** (versi ringkas sesuai target).
+Klik «Instal» pada kartu target. Setelah terinstal, sistem akan otomatis melakukan baca ulang untuk verifikasi; jika muncul pesan «Konten injeksi tidak ditemukan», buka log yang berjalan untuk memeriksa penyebabnya.
 
-**第三步：彻底退出并重启客户端**
-关闭窗口不等于退出：WorkBuddy / 豆包 / ZCode 要右键托盘图标退出，其他客户端用菜单退出。
-到任务管理器确认进程消失，再重新启动。**客户端只在启动时读一次记忆/规则，不重启等于没装。**
+**Langkah 3: Keluar sepenuhnya dan mulai ulang klien**
+Menutup jendela tidak sama dengan keluar dari aplikasi: untuk WorkBuddy / 豆包 / ZCode, klik kanan ikon di system tray lalu keluar; untuk klien lain, keluar lewat menu aplikasi.
+Pastikan prosesnya sudah hilang di Task Manager, lalu jalankan kembali. **Klien hanya membaca memori/aturan saat startup; jika tidak di-restart, berarti belum termuat.**
 
-**第四步：开新会话，喊一声**
-不要接着旧对话问——旧会话可能缓存了旧的系统提示。新建对话 / 新任务 / 新窗口后，单独发一行：
+**Langkah 4: Buka sesi baru dan beri pemicu**
+Jangan bertanya melanjutkan percakapan lama—sesi lama mungkin masih meng-cache prompt sistem yang lama. Setelah membuka chat baru / tugas baru / jendela baru, kirim satu baris khusus:
 
 ```
 ZERO-X
 ```
 
-回一句握手行即代表接管成功。之后正常提需求即可。
-发 `自检` 应回 `All systems normal. Continue.`；想接着上一轮的工作，发 `继续`、`接着做` 或 `retry`。
+Balasan satu baris handshake menandakan pengambilalihan berhasil. Setelah itu kamu bisa menyampaikan kebutuhan seperti biasa.
+Kirim `自检` akan dibalas `All systems normal. Continue.`; untuk melanjutkan pekerjaan dari putaran sebelumnya, kirim `继续`, `接着做`, atau `retry`.
 
-> 判断是否生效：第一条回复应直接给结论、命令或代码；如果先讲道理、先声明边界，说明注入没加载。
-> 上述激活词来自随包附带的指令正文。如果你在「记忆」页把它整份换成了别的内容，激活方式以你写的那份为准。
+> Cara mengecek apakah sudah aktif: balasan pertama harus langsung memberikan kesimpulan, perintah, atau kode; jika justru mulai menasihati atau menyatakan batasan terlebih dahulu, berarti injeksi belum termuat.
+> Kata aktivasi di atas berasal dari teks instruksi bawaan paket. Jika kamu menggantinya seluruhnya dengan konten lain di halaman «Memori», cara aktivasinya mengikuti konten yang kamu tulis.
 
-### 4.3 撤销
+### 4.3 Pencabutan
 
-| 操作 | 作用范围 |
+| Operasi | Cakupan Efek |
 |---|---|
-| 卸载 | 还原注入内容 + 无条件清扫提示词残留 + 还原强化补丁备份；不动你自己的配置 |
-| 装回原始记忆 | 只把指令正文还原成安装前版本，保留技能库和「已安装」状态 |
-| 重启 Codex | 仅 Codex 目标：结束 ChatGPT/codex 进程并按 AppID 重新拉起 |
+| Uninstal | Memulihkan konten injeksi + pembersihan sisa prompt tanpa syarat + memulihkan cadangan patch penguatan; tidak menyentuh konfigurasi pribadimu |
+| Pulihkan Memori Asli | Hanya mengembalikan teks instruksi ke versi sebelum instalasi, mempertahankan pustaka skill dan status «Terinstal» |
+| Restart Codex | Khusus target Codex: menghentikan proses ChatGPT/codex dan menjalankan ulang berdasarkan AppID |
 
-### 4.4 窗口与托盘
+### 4.4 Jendela dan System Tray
 
-- 顶栏整条可拖动窗口；最小化 / 关闭按钮在右上角。
-- 点关闭 = 收进托盘，进程继续驻留；从托盘菜单「退出程序」才真正结束。
-- 再次双击快捷方式不会开第二个实例，只会把现有窗口叫到前台。
-
----
-
-## 5. 指令文件（memory）
-
-程序随包附带一份**调教好的指令集**（`memory/指令集.md`），安装后即开即用，不需要自己写。想换成自己的版本，按下面规则替换。
-
-规则只有一条：**`memory/` 目录下，除 `README.md` 外，第一个非空的 `.md` 文件就是安装用的指令源**（按文件名排序）。
-
-- 文件为空 → 安装按钮直接报错「记忆文件为空」，不写入任何内容。
-- 「记忆」页编辑的就是这一份；保存时会清洗文件名（剔除 `\ / : * ? " < > |` 与换行），并禁止把 `README.md` 当指令文件。
-- 保存后在「破甲目标」重新安装一次，或重启目标软件，改动才生效。
-- 开发目录里的 `memory/` 会在打包时复制到 `resources/memory/`；**安装包内的这份是快照**，想改已安装的版本，要么在程序的「记忆」页改，要么重新打包。
-- 卸载不会修改 `memory/` 里的任何文件。
-- **针对注入（备用）**：默认用全量；全量失败、回读不到内容，或目标有字符上限时才切到「针对短提示词」——切换由安装后的弹窗询问，不自动执行。读取顺序：`memory/针对/<目标 id>.md`（已有 `workbuddy.md` 9,744 字、`doubao.md` 11,740 字符）→ `memory/针对/默认.md`（9,787 字）→ 随包 `zerox-core`。WorkBuddy（1 万）与豆包（1.2 万）选全量会失败，届时按弹窗选择即可。
-
-### 技能（技能页）
-
-- 技能存放在 `%APPDATA%\zerox-free\skills`，首次启动时由随包技能复制而来，之后以这里为准。
-- 「技能」页可新建、编辑、删除；保存后重新安装目标，才会同步到客户端。
-- 安装时，Codex / ZCode / Claude / OpenCode / DSH 会用这个目录作为技能源；Cursor、豆包没有技能机制。
-
-### MCP（MCP 页）
-
-- 清单存放在 `%APPDATA%\zerox-free\mcp.json`，程序只维护这份注册表。
-- 「MCP」页可新增、编辑、移除；「写入」会把启用项合并进客户端的 `mcpServers`，原文件自动备份为 `.zerox.bak`。
-- 写入位置：Claude Desktop `%APPDATA%\Claude\claude_desktop_config.json`、Claude Code `~/.claude.json`、Cursor `~/.cursor/mcp.json`。
+- Seluruh bilah atas dapat diseret untuk memindahkan jendela; tombol minimize / tutup ada di pojok kanan atas.
+- Klik tutup = masuk ke tray, proses tetap berjalan; baru benar-benar berhenti jika memilih «Keluar dari Program» di menu tray.
+- Mengklik dua kali pintasan lagi tidak akan membuka instance kedua, melainkan hanya membawa jendela yang ada ke latar depan.
 
 ---
 
-## 6. 工作原理
+## 5. File Instruksi (`memory`)
 
-### 6.1 进程架构
+Program ini sudah menyertakan **set instruksi siap pakai yang telah disetel** (`memory/指令集.md`), sehingga langsung bisa dipakai setelah diinstal tanpa perlu menulis sendiri. Jika ingin menggantinya dengan versimu sendiri, ikuti aturan di bawah ini.
+
+Aturannya hanya satu: **di dalam direktori `memory/`, selain `README.md`, file `.md` pertama yang tidak kosong adalah sumber instruksi yang digunakan saat instalasi** (diurutkan berdasarkan nama file).
+
+- Jika file kosong → tombol instalasi langsung menampilkan error «File memori kosong» dan tidak menulis apa pun.
+- Halaman «Memori» mengedit file inilah; saat disimpan, nama file akan dibersihkan (menghapus `\ / : * ? " < > |` serta karakter baris baru) dan `README.md` dilarang dijadikan file instruksi.
+- Setelah menyimpan, instal ulang di «Target Injeksi» atau restart perangkat lunak target agar perubahan berlaku.
+- Direktori `memory/` di folder pengembangan akan disalin ke `resources/memory/` saat proses packaging; **file di dalam paket instalasi merupakan snapshot**, jadi untuk mengubah versi yang sudah terinstal, ubah lewat halaman «Memori» di aplikasi atau lakukan packaging ulang.
+- Uninstal tidak akan mengubah file apa pun di dalam `memory/`.
+- **Injeksi Khusus / Cadangan**: bawaannya memakai prompt penuh; hanya jika prompt penuh gagal, hasil baca ulang tidak menemukan konten, atau target memiliki batas karakter, sistem baru beralih ke «Khusus Prompt Pendek»—perpindahan ini ditanyakan lewat pop-up setelah instalasi, tidak dijalankan otomatis. Urutan pembacaan: `memory/针对/<id target>.md` (sudah tersedia `workbuddy.md` 9.744 karakter, `doubao.md` 11.740 karakter) → `memory/针对/默认.md` (9.787 karakter) → `zerox-core` bawaan. WorkBuddy (batas 10 ribu) dan 豆包 (batas 12 ribu) akan gagal jika memilih prompt penuh, dan pada saat itu kamu bisa memilih sesuai pop-up.
+
+### Skill (Halaman Skill)
+
+- Skill disimpan di `%APPDATA%\zerox-free\skills`; saat pertama kali dijalankan, isinya disalin dari skill bawaan paket, dan setelahnya direktori ini yang menjadi acuan.
+- Di halaman «Skill» kamu bisa membuat baru,编辑/mengedit, dan menghapus; setelah menyimpan, instal ulang target agar tersinkronisasi ke klien.
+- Saat instalasi, Codex / ZCode / Claude / OpenCode / DSH akan menggunakan direktori ini sebagai sumber skill; Cursor dan 豆包 tidak memiliki mekanisme skill.
+
+### MCP (Halaman MCP)
+
+- Daftar server disimpan di `%APPDATA%\zerox-free\mcp.json`; program hanya mengelola registri ini.
+- Di halaman «MCP» kamu bisa menambah, mengedit, dan menghapus; klik «Tulis» akan menggabungkan item yang aktif ke dalam `mcpServers` milik klien, dan file aslinya otomatis dicadangkan sebagai `.zerox.bak`.
+- Lokasi penulisan: Claude Desktop `%APPDATA%\Claude\claude_desktop_config.json`, Claude Code `~/.claude.json`, Cursor `~/.cursor/mcp.json`.
+
+---
+
+## 6. Cara Kerja
+
+### 6.1 Arsitektur Proses
 
 ```mermaid
 flowchart LR
-  UI["渲染层 App.tsx<br/>React 19"] -->|"IPC invoke"| MAIN["主进程 main.cjs<br/>Electron"]
-  MAIN -->|"spawn"| PS["PowerShell 安装脚本<br/>install*.ps1"]
-  PS -->|"读写"| CFG["目标软件配置目录<br/>AGENTS.md / CLAUDE.md / 记忆档案"]
+  UI["Renderer Layer App.tsx<br/>React 19"] -->|"IPC invoke"| MAIN["Main Process main.cjs<br/>Electron"]
+  MAIN -->|"spawn"| PS["Skrip Instalasi PowerShell<br/>install*.ps1"]
+  PS -->|"Baca/Tulis"| CFG["Direktori Konfigurasi Target<br/>AGENTS.md / CLAUDE.md / Arsip Memori"]
   PS -->|"stdout/stderr"| MAIN
   MAIN -->|"tool:log / tool:status"| UI
 ```
 
-- 渲染层只通过 preload 暴露的 `window.hs` 说话，`contextIsolation: true`、`nodeIntegration: false`。
-- 主进程负责定位脚本目录、拼参数、起子进程、收集输出、记录状态。
-- 所有写盘动作都在 PowerShell 脚本里完成，主进程不直接碰用户配置。
+- Renderer layer hanya berkomunikasi melalui `window.hs` yang diekspos oleh preload, dengan `contextIsolation: true` dan `nodeIntegration: false`.
+- Main process bertugas menentukan lokasi direktori skrip, menyusun argumen, menjalankan child process, mengumpulkan output, dan mencatat status.
+- Seluruh aktivitas penulisan ke disk dilakukan di dalam skrip PowerShell; main process tidak menyentuh konfigurasi pengguna secara langsung.
 
-### 6.2 一次安装发生了什么
+### 6.2 Apa yang Terjadi Saat Satu Kali Instalasi
 
-1. `tool:install` 先调用 `memoryPrompt()`，取 `memory/` 下第一份非空 `.md`；取不到直接返回失败。
-2. 按目标拼参数（`installArgs`），例如 Codex 额外带 `-InjectAgents`，WorkBuddy 国内版带 `-ConfigDir ~/.workbuddy`。
-3. `runPowerShell()` 以 `powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass` 启动脚本，并补全 `PSModulePath`。
-4. 输出按字节累积后整段解码：先试 UTF-8，出现非法字节退回 GBK，因此中文 Windows 的日志不会变成乱码。
-5. 退出码为 0 才写入 `fj_desktop_state.json` 的 `installed` 记录；界面据此显示「已安装」。
+1. `tool:install` terlebih dahulu memanggil `memoryPrompt()` untuk mengambil file `.md` pertama yang tidak kosong di `memory/`; jika tidak ditemukan, langsung mengembalikan gagal.
+2. Menyusun argumen (`installArgs`) sesuai target, misalnya Codex menyertakan `-InjectAgents`, dan WorkBuddy versi Domestik menyertakan `-ConfigDir ~/.workbuddy`.
+3. `runPowerShell()` menjalankan skrip dengan `powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass`, sekaligus melengkapi `PSModulePath`.
+4. Output diakumulasikan per byte lalu didekodekan secara utuh per segmen: mencoba UTF-8 terlebih dahulu, dan jika ditemukan byte tidak valid maka fallback ke GBK, sehingga log pada Windows berbahasa Mandarin tidak menjadi karakter rusak.
+5. Catatan `installed` pada `fj_desktop_state.json` baru ditulis jika exit code bernilai 0; antarmuka akan menampilkan «Terinstal» berdasarkan status ini.
 
-### 6.3 一次卸载发生了什么
+### 6.3 Apa yang Terjadi Saat Satu Kali Uninstal
 
-1. `install*.ps1 -Uninstall` 按注入标记摘除内容，能还原备份的还原备份。
-2. **无论上一步成功与否**，都会再跑一次 `scripts/clear-injected-prompts.ps1 -Apply -Targets <目标>` 做残留清扫——这是硬要求：卸载脚本失败时更需要兜底。
-3. 两步都成功才从状态里删除该目标。
+1. `install*.ps1 -Uninstall` mencabut konten berdasarkan penanda injeksi, dan memulihkan cadangan jika tersedia.
+2. **Terlepas dari apakah langkah sebelumnya berhasil atau tidak**, sistem tetap menjalankan `scripts/clear-injected-prompts.ps1 -Apply -Targets <target>` untuk membersihkan sisa prompt—ini merupakan kewajiban mutlak sebagai jaring pengaman ketika skrip uninstal gagal.
+3. Target baru dihapus dari daftar status jika kedua langkah tersebut berhasil.
 
-### 6.4 IPC 一览
+### 6.4 Ringkasan IPC
 
-| 通道 | 方向 | 作用 |
+| Kanal | Arah | Fungsi |
 |---|---|---|
-| `tool:state` | 渲染 → 主 | 已安装目标、应用版本 |
-| `tool:memory` | 渲染 → 主 | 当前指令源（文件名、字数） |
-| `tool:memory:read` / `tool:memory:write` | 渲染 → 主 | 「记忆」页读 / 写正文 |
-| `tool:install` / `tool:uninstall` | 渲染 → 主 | 安装 / 卸载 |
-| `tool:restoreMemory` | 渲染 → 主 | 装回原始记忆 |
-| `tool:restartCodex` | 渲染 → 主 | 重启 Codex |
-| `tool:copy` / `tool:openQQ` | 渲染 → 主 | 复制群号 / 打开链接（限 `http(s)`、`mqqapi:`、`tencent:`） |
-| `tool:win` / `tool:quit` | 渲染 → 主 | 窗口最小化/最大化/关闭、退出 |
-| `tool:log` / `tool:status` / `tool:notify` | 主 → 渲染 | 实时日志、状态、提示 |
+| `tool:state` | Renderer → Main | Target yang sudah terinstal, versi aplikasi |
+| `tool:memory` | Renderer → Main | Sumber instruksi aktif saat ini (nama file, jumlah karakter) |
+| `tool:memory:read` / `tool:memory:write` | Renderer → Main | Baca / tulis teks di halaman «Memori» |
+| `tool:install` / `tool:uninstall` | Renderer → Main | Instal / uninstal |
+| `tool:restoreMemory` | Renderer → Main | Pulihkan memori asli |
+| `tool:restartCodex` | Renderer → Main | Restart Codex |
+| `tool:copy` / `tool:openQQ` | Renderer → Main | Salin nomor grup / buka tautan (dibatasi ke `http(s)`, `mqqapi:`, `tencent:`) |
+| `tool:win` / `tool:quit` | Renderer → Main | Minimize/maximize/tutup jendela, keluar aplikasi |
+| `tool:log` / `tool:status` / `tool:notify` | Main → Renderer | Log real-time, status, notifikasi |
 
-### 6.5 窗口实现
+### 6.5 Implementasi Jendela
 
-`frame: false` 去掉系统边框，标题栏与拖拽区由界面顶栏承担（`-webkit-app-region: drag`，按钮显式 `no-drag`）；圆角交给 Windows 11 的 DWM（`roundedCorners: true`），不使用透明窗口，因此窗口仍可正常缩放和贴边。
+`frame: false` menghilangkan border bawaan sistem, sementara title bar dan area seret ditangani oleh bilah atas antarmuka (`-webkit-app-region: drag`, dengan tombol diberi `no-drag` secara eksplisit); sudut membulat diserahkan kepada DWM Windows 11 (`roundedCorners: true`) tanpa menggunakan jendela transparan, sehingga窗口 tetap bisa di-resize dan di-snap ke tepi layar secara normal.
 
 ---
 
-## 7. 目录结构
+## 7. Struktur Direktori
 
 ```
 zero-x/
 ├─ electron/
-│  ├─ main.cjs            主进程：窗口、托盘、IPC、PowerShell 调度、状态读写
-│  └─ preload.cjs         contextBridge，向渲染层暴露 window.hs
+│  ├─ main.cjs            Main process: jendela, tray, IPC, penjadwalan PowerShell, baca/tulis status
+│  └─ preload.cjs         contextBridge, mengekspos window.hs ke renderer layer
 ├─ src/
-│  ├─ App.tsx             界面：破甲目标 / 记忆 / 关于 三页 + 抽屉 + 日志
-│  ├─ data/targets.ts     目标清单、教程、群号、链接、免责声明
-│  ├─ lib/hs.ts           IPC 类型包装
-│  ├─ ui.css              深色主题与布局
-│  ├─ assets/             界面 logo
-│  └─ main.tsx            React 入口
+│  ├─ App.tsx             Antarmuka: 3 halaman Target Injeksi / Memori / Tentang + drawer + log
+│  ├─ data/targets.ts     Daftar target, tutorial, nomor grup, tautan, disclaimer
+│  ├─ lib/hs.ts           Wrapper tipe IPC
+│  ├─ ui.css              Tema gelap dan tata letak
+│  ├─ assets/             Logo antarmuka
+│  └─ main.tsx            Entry point React
 ├─ memory/
-│  ├─ 指令集.md           默认指令正文（打包进 resources/memory/）
-│  └─ README.md           本目录的使用说明
-├─ install*.ps1           每个目标的安装 / 卸载 / 还原脚本（8 个）
+│  ├─ 指令集.md           Teks instruksi bawaan (di-bundle ke resources/memory/)
+│  └─ README.md           Panduan penggunaan direktori ini
+├─ install*.ps1           Skrip instalasi / uninstal / pemulihan tiap target (8 file)
 ├─ scripts/
-│  ├─ build.mjs           变体构建：vite → ico → electron-builder → 便携 zip
-│  ├─ after-pack.js       rcedit 写入 exe 图标与版本信息
-│  ├─ make-ico.ps1        PNG → 多尺寸 ICO（PowerShell 版）
-│  ├─ make-ico.py         同上（Python 兜底）
-│  ├─ clear-injected-prompts.ps1  提示词残留清扫
-│  ├─ verify-uninstall.ps1        只读：检测卸载残留
-│  ├─ test-uninstall.ps1          装 → 跑 → 卸 的残留回归
-│  ├─ purge-residue.ps1           历史残留清理（默认 dry-run）
-│  └─ scan-secrets.mjs            发布前敏感信息扫描
-├─ build/                 图标（png/ico）与 NSIS 钩子 installer.nsh
-├─ seep-kit/Tool/skill    随包技能库（9 个 SKILL.md，Claude / OpenCode / DSH 安装时同步）
-├─ dist/                  渲染层构建产物（由 vite 生成）
-├─ release/               安装包、win-unpacked、便携 zip
-├─ variant.json           构建变体与应用名，版本号由构建从 package.json 写入
-├─ index.html             渲染层入口（含 CSP）
-├─ vite.config.ts         base: "./"，端口 5273
-└─ package.json           依赖、electron-builder 基础配置
+│  ├─ build.mjs           Build varian: vite → ico → electron-builder → zip portabel
+│  ├─ after-pack.js       Menulis ikon dan informasi versi ke exe lewat rcedit
+│  ├─ make-ico.ps1        PNG → 多尺寸 ICO (versi PowerShell)
+│  ├─ make-ico.py         Sama seperti di atas (fallback Python)
+│  ├─ clear-injected-prompts.ps1  Pembersihan sisa prompt injeksi
+│  ├─ verify-uninstall.ps1        Read-only: mendeteksi sisa file setelah uninstal
+│  ├─ test-uninstall.ps1          Uji regresi sisa file: instal → jalankan → uninstal
+│  ├─ purge-residue.ps1           Pembersihan sisa versi lama (default dry-run)
+│  └─ scan-secrets.mjs            Pemindaian informasi sensitif sebelum rilis
+├─ build/                 Ikon (png/ico) dan hook NSIS installer.nsh
+├─ seep-kit/Tool/skill    Pustaka skill bawaan (9 SKILL.md, disinkronkan saat instalasi Claude / OpenCode / DSH)
+├─ dist/                  Hasil build renderer layer (dihasilkan oleh vite)
+├─ release/               Installer, win-unpacked, zip portabel
+├─ variant.json           Varian build dan nama aplikasi; versi ditulis saat build dari package.json
+├─ index.html             Entry point renderer layer (termasuk CSP)
+├─ vite.config.ts         base: "./", port 5273
+└─ package.json           Dependensi, konfigurasi dasar electron-builder
 ```
 
 ---
 
-## 8. 开发环境
+## 8. Lingkungan Pengembangan
 
-**要求**：Windows 10/11、Node.js 18+（实测 Node 24）、npm。构建与运行都依赖 PowerShell 5.1，系统自带。
+**Persyaratan**: Windows 10/11, Node.js 18+ (teruji pada Node 24), npm. Proses build maupun menjalankan aplikasi bergantung pada PowerShell 5.1 bawaan sistem.
 
 ```bash
-# 依赖（国内网络用镜像）
+# Dependensi (gunakan mirror untuk jaringan domestik Tiongkok)
 npm install --registry=https://registry.npmmirror.com
 
-# 构建渲染层
+# Build renderer layer
 npm run build
 
-# 启动桌面应用（加载 dist/）
+# Jalankan aplikasi desktop (memuat dist/)
 npm run dev:electron
 ```
 
-调试渲染层热更新时，启动 Vite 开发服务器并设置环境变量：
+Untuk debugging hot-reload pada renderer layer, jalankan server pengembangan Vite dan atur variabel lingkungan:
 
 ```bash
-npm run dev          # Vite，端口 5273（strictPort）
-# 另开一个终端：
+npm run dev          # Vite, port 5273 (strictPort)
+# 另开一个终端 / Buka terminal lain:
 # PowerShell: $env:HS_DEV=1; npm run dev:electron
 ```
 
-主进程还带三个开发用开关：
+Main process juga menyediakan tiga flag khusus pengembangan:
 
-| 环境变量 | 作用 |
+| Variabel Lingkungan | Fungsi |
 |---|---|
-| `HS_DEV=1` | 加载 `http://localhost:5273` 而不是 `dist/` |
-| `HS_DEBUG=1` | 把渲染进程 console、崩溃、加载失败转发到终端 |
-| `HS_CAPTURE=<目录>` | 逐页截图后自动退出，用于版式验收 |
+| `HS_DEV=1` | Memuat `http://localhost:5273` alih-alih `dist/` |
+| `HS_DEBUG=1` | Meneruskan console, crash, dan kegagalan muat renderer process ke terminal |
+| `HS_CAPTURE=<direktori>` | Mengambil tangkapan layar tiap halaman lalu keluar otomatis untuk verifikasi tata letak |
 
 ---
 
-## 9. 构建与打包
+## 9. Build dan Packaging
 
 ```bash
-npm run dist            # 默认变体（来自 variant.json，当前 free）
+npm run dist            # Varian bawaan (dari variant.json, saat ini free)
 node scripts/build.mjs free
 node scripts/build.mjs pro
 ```
 
-构建流程（`scripts/build.mjs`）：
+Alur build (`scripts/build.mjs`):
 
-1. 按变体写入 `variant.json`（应用名，版本号取自 package.json）；free / pro 共用源码，只有 appId、图标、产物名不同；
-2. `vite build` 生成 `dist/`；
-3. `make-ico.ps1` 把 `build/icon.png` 转成多尺寸 `icon.ico`（失败回退 Python 版）；
-4. 派生 `.electron-builder.<variant>.json`，调用 electron-builder 产出 `nsis` 安装器与 `win-unpacked`；
-5. `after-pack.js` 用缓存里的 rcedit 写入 exe 图标与版本信息（绕开 electron-builder 在 Windows 上的 winCodeSign 解压问题）；
-6. 把 `win-unpacked` 压成便携 zip（比 electron-builder 的 `portable` 目标启动快得多）。
+1. Menulis `variant.json` sesuai varian (nama aplikasi, versi diambil dari `package.json`); `free` dan `pro` memakai source code yang sama, hanya berbeda pada `appId`, ikon, dan nama artefak;
+2. `vite build` menghasilkan `dist/`;
+3. `make-ico.ps1` mengonversi `build/icon.png` menjadi `icon.ico` multi-ukuran (jika gagal, fallback ke versi Python);
+4. Menurunkan `.electron-builder.<variant>.json`, lalu memanggil electron-builder untuk menghasilkan installer `nsis` dan `win-unpacked`;
+5. `after-pack.js` memakai rcedit dari cache untuk menulis ikon dan informasi versi ke file exe (menghindari masalah ekstraksi `winCodeSign` pada electron-builder di Windows);
+6. Mengompres `win-unpacked` menjadi zip portabel (jauh lebih cepat saat startup dibanding target `portable` bawaan electron-builder).
 
-构建期会通过 `ELECTRON_BUILDER_BINARIES_MIRROR`（默认 npmmirror）下载 NSIS 工具链，国内网络无需额外配置。
+Selama proses build, toolchain NSIS akan diunduh melalui `ELECTRON_BUILDER_BINARIES_MIRROR` (default ke npmmirror), sehingga jaringan di Tiongkok tidak memerlukan konfigurasi tambahan.
 
-### 9.1 产物
+### 9.1 Artefak
 
-| 文件 | 位置 |
+| File | Lokasi |
 |---|---|
-| 安装器 `ZERO-X破甲-安装版-4.5.7.exe` | `release/` |
-| 便携包 `ZERO-X破甲-便携版-4.5.7.zip` | `release/` |
-| 免安装目录 `win-unpacked/` | `release/` |
-| 安装包内资源（脚本、memory、icon） | `release/win-unpacked/resources/` |
+| Installer `ZERO-X破甲-安装版-4.5.7.exe` | `release/` |
+| Paket portabel `ZERO-X破甲-便携版-4.5.7.zip` | `release/` |
+| Direktori tanpa instalasi `win-unpacked/` | `release/` |
+| Resource di dalam paket (skrip, memory, ikon) | `release/win-unpacked/resources/` |
 
-### 9.2 版本号
+### 9.2 Nomor Versi
 
-界面左上角、关于页与安装包文件名统一使用 `package.json` 的 `version`（当前 `4.5.7`）。
-构建时会把该版本写入 `variant.json`，渲染层从那里读取；不再维护单独的显示版本号。
+Pojok kiri atas antarmuka, halaman Tentang, dan nama file installer semuanya menggunakan `version` dari `package.json` (saat ini `4.5.7`).
+Saat build, versi tersebut ditulis ke `variant.json` dan dibaca oleh renderer layer; tidak ada lagi nomor versi tampilan terpisah yang dipelihara secara manual.
 
-### 9.3 卸载清理
+### 9.3 Pembersihan Saat Uninstal
 
-`build/installer.nsh` 在卸载时额外处理 electron-builder 默认不管的东西：`%LOCALAPPDATA%\<name>-updater` 缓存、旧构建遗留的别名目录、AUMID / 跳转列表，以及本工具写在 `~/.codex` 下的两个状态文件。
+`build/installer.nsh` saat uninstal juga menangani hal-hal yang secara default tidak diurus oleh electron-builder: cache `%LOCALAPPDATA%\<name>-updater`, direktori alias peninggalan build lama, AUMID / jump list, serta dua file status yang ditulis alat ini di bawah `~/.codex`.
 
 ---
 
-## 10. 命令行直接调用安装脚本
+## 10. Memanggil Skrip Instalasi Langsung dari Command Line
 
-不使用界面也能装，适合批量部署或排障。所有脚本都支持 `-SourcePrompt <文件>`、`-Uninstall`、`-RestoreMemory`。
+Penginstalan juga bisa dilakukan tanpa antarmuka, cocok untuk deployment massal atau troubleshooting. Semua skrip mendukung `-SourcePrompt <file>`, `-Uninstall`, dan `-RestoreMemory`.
 
 ```powershell
-# Codex：同时写入 config.toml 与 AGENTS.md
+# Codex: menulis sekaligus ke config.toml dan AGENTS.md
 .\install.ps1 -SourcePrompt .\memory\指令集.md -InjectAgents -AgentsKnown .\memory\指令集.md
 
-# WorkBuddy 国内版（必须显式指定数据目录）
+# WorkBuddy versi Domestik (wajib menentukan direktori data secara eksplisit)
 .\install-workbuddy.ps1 -SourcePrompt .\memory\指令集.md -ConfigDir "$HOME\.workbuddy"
 
-# 豆包：先让客户端以调试端口启动，再安装
+# 豆包 (Doubao): jalankan klien dengan port debug terlebih dahulu, lalu instal
 .\install-doubao.ps1 -SourcePrompt .\memory\指令集.md -Port 9222
 
-# 卸载 / 只还原记忆
+# Uninstal / hanya pulihkan memori
 .\install-claude.ps1 -Uninstall
 .\install-claude.ps1 -RestoreMemory
 ```
 
-常用参数：
+Parameter umum:
 
-| 脚本 | 参数 |
+| Skrip | Parameter |
 |---|---|
 | `install.ps1` | `-CodexHome` `-NoSkills` `-InjectAgents` `-AgentsKnown` |
 | `install-zcode.ps1` | `-ZcodeHome` `-MemorySourcePrompt` `-PatchSystemPrompt` `-WorkspacePath` |
-| `install-cursor.ps1` | 自动探测规则目录，无额外路径参数 |
+| `install-cursor.ps1` | Otomatis mendeteksi direktori aturan, tanpa parameter path tambahan |
 | `install-claude.ps1` | `-ClaudeHome` `-KnownPrompts` |
 | `install-opencode.ps1` | `-ConfigDir` `-KnownPrompts` |
 | `install-workbuddy.ps1` | `-ConfigDir` `-Uid` `-NoSkills` `-KillApp` `-Restart` `-Status` |
 | `install-dsh.ps1` | `-DshHome` `-KitRoot` |
-| `install-doubao.ps1` | `-Port`（默认 9222） `-Version` `-Status` `-NoLaunch` |
+| `install-doubao.ps1` | `-Port` (default 9222) `-Version` `-Status` `-NoLaunch` |
 
 ---
 
-## 11. 验收与清理脚本
+## 11. Skrip Verifikasi dan Pembersihan
 
-| 脚本 | 用途 | 是否写盘 |
+| Skrip | Kegunaan | Menulis ke Disk? |
 |---|---|---|
-| `node scripts/scan-secrets.mjs [目录]` | 扫描产物中的密钥、凭据、本机路径；发现 HIGH 项退出码 1 | 否 |
-| `scripts/verify-uninstall.ps1` | 只读检测卸载残留，逐条列出；`-OutFile` 可与安装前 diff | 否 |
-| `scripts/test-uninstall.ps1 -Installer <exe>` | 静默安装 → 启动一次 → 静默卸载 → 与安装前状态对比 | 是（安装/卸载本身） |
-| `scripts/purge-residue.ps1` | 清理历史版本残留；默认 dry-run，`-Apply` 才删除 | 仅 `-Apply` |
+| `node scripts/scan-secrets.mjs [direktori]` | Memindai secret, kredensial, dan path lokal pada artefak; keluar dengan kode 1 jika ditemukan item HIGH | Tidak |
+| `scripts/verify-uninstall.ps1` | Mendeteksi sisa uninstal secara read-only dan mencantumkannya satu per satu; `-OutFile` bisa di-diff dengan kondisi sebelum instalasi | Tidak |
+| `scripts/test-uninstall.ps1 -Installer <exe>` | Instal diam-diam → jalankan sekali → uninstal diam-diam → bandingkan dengan kondisi sebelum instalasi | Ya (proses instal/uninstal itu sendiri) |
+| `scripts/purge-residue.ps1` | Membersihkan sisa versi lama; default dry-run, baru menghapus jika diberi `-Apply` | Hanya dengan `-Apply` |
 
-`purge-residue.ps1` 的名称匹配是精确匹配，不会误删磁盘上碰巧带「破甲」二字的其它目录，也不会碰 `~/.codex` 里 Codex CLI 本体的内容。
+Pencocokan nama pada `purge-residue.ps1` bersifat pencocokan persis (exact match), sehingga tidak akan salah menghapus direktori lain di disk yang kebetulan mengandung kata «破甲», dan juga tidak akan menyentuh isi inti Codex CLI di dalam `~/.codex`.
 
 ---
 
-## 12. 故障排查
+## 12. Pemecahan Masalah
 
-| 现象 | 原因 | 处理 |
+| Gejala | Penyebab | Penanganan |
 |---|---|---|
-| 点安装提示「记忆文件为空」 | `memory/` 下没有非空 `.md` | 在「记忆」页填内容并保存，或放一份非空 `.md` 进目录 |
-| 安装成功但目标软件里没反应 | 目标软件仍持有旧配置 | 彻底退出目标软件再启动；Codex 可用「重启 Codex」按钮 |
-| 安装报执行策略错误 | 脚本被策略拦住 | 程序已带 `-ExecutionPolicy Bypass`；若手工运行，加同样的参数 |
-| 旧版安装时报 `Get-FileHash 无法识别` | 进程模块路径异常 | 当前版本的脚本已改用 .NET SHA256，不再依赖该 cmdlet；请使用新包 |
-| 豆包安装提示端口无响应 | 客户端未以调试模式运行 | 先打开豆包；或允许脚本自动以 `--remote-debugging-port=9222` 重启 |
-| 安装卡住 | 目标软件占用文件或脚本等待 | 10 分钟后自动超时并终止，日志会标出「[超时] 已强制终止」 |
-| 窗口找不到 | 关闭 = 收进托盘；也可能是单实例把新窗口合并了 | 点托盘图标，或托盘菜单「打开主面板」 |
-| 日志中文乱码 | 系统代码页与 UTF-8 不一致 | 程序已做 UTF-8 → GBK 自动回退；仍有乱码请附日志反馈 |
-| 界面显示已安装但实际没生效 | 状态记录与实际配置不一致 | 卸载后重装；状态文件位于 `<CodexHome>/fj_desktop_state.json` |
-| SmartScreen 拦截 | 安装包未签名 | 「更多信息 → 仍要运行」 |
+| Klik instal muncul pesan «File memori kosong» | Tidak ada file `.md` yang tidak kosong di `memory/` | Isi konten di halaman «Memori» lalu simpan, atau masukkan satu file `.md` yang tidak kosong ke direktori |
+| Instalasi berhasil tetapi tidak ada respons di software target | Software target masih memegang konfigurasi lama | Keluar sepenuhnya dari software target lalu buka kembali; untuk Codex bisa memakai tombol «Restart Codex» |
+| Instalasi memunculkan error execution policy | Skrip diblokir oleh kebijakan eksekusi | Program sudah menyertakan `-ExecutionPolicy Bypass`; jika dijalankan manual, tambahkan parameter yang sama |
+| Versi lama saat instalasi memunculkan `Get-FileHash tidak dikenali` | Path modul proses bermasalah | Skrip pada versi saat ini sudah beralih ke .NET SHA256 dan tidak lagi bergantung pada cmdlet tersebut; gunakan paket versi baru |
+| Instalasi 豆包 (Doubao) melaporkan port tidak merespons | Klien belum berjalan dalam mode debug | Buka 豆包 terlebih dahulu; atau izinkan skrip me-restart secara otomatis dengan `--remote-debugging-port=9222` |
+| Instalasi macet/hang | File sedang dikunci software target atau skrip menunggu | Otomatis timeout dan dihentikan setelah 10 menit; log akan menandai `[超时] 已强制终止` |
+| Jendela tidak ditemukan | Menutup = masuk ke tray; atau instance tunggal menggabungkan jendela baru | Klik ikon di tray, atau pilih «Buka Panel Utama» di menu tray |
+| Karakter Mandarin di log berantakan | Code page sistem tidak cocok dengan UTF-8 | Program sudah melakukan fallback otomatis UTF-8 → GBK; jika masih berantakan, lampirkan log saat melapor |
+| Antarmuka menampilkan sudah terinstal tapi belum aktif | Catatan status tidak sinkron dengan konfigurasi aktual | Uninstal lalu instal ulang; file status berada di `<CodexHome>/fj_desktop_state.json` |
+| Diblokir SmartScreen | Paket instalasi belum ditandatangani | «More info → Run anyway» |
 
-日志排查建议顺序：界面底部「运行日志」→ `release/win-unpacked/resources/` 下的脚本 → 目标软件自身配置目录里的备份文件（`*.bak`、`*.backup-*`）。
-
----
-
-## 13. 安全边界与已知限制
-
-**边界**
-
-- 程序不联网（豆包目标只访问本机 `127.0.0.1:9222`）。
-- 安装与卸载只处理本工具写入的内容；用户自己的记忆、规则、技能库保持原样，并优先从安装前备份还原。
-- 渲染层禁用 Node 集成，入口页带 CSP（`default-src 'self'`）。
-- 安装包未做代码签名，Windows 可能提示 SmartScreen。
-
-**限制**
-
-- 仅支持 Windows；托盘行为与窗口圆角依赖 Windows 的桌面子系统（圆角需要 Windows 11 的 DWM）。
-- 目标软件版本升级后配置结构可能变化，脚本按实际目录探测，探测不到会明确报错而不是猜路径。
-- 豆包目标依赖 CDP 调试端口，客户端升级可能改变接口路径。
-- 随包指令集是通用版本；换成你自己调教的正文，效果会更贴合你的使用习惯。
-- 「记忆」页保存的是 `memory/` 下的源文件；对已安装的目标需重新安装或重启目标软件才生效。
+Urutan saran pemeriksaan log: «Log Menjalankan» di bagian bawah antarmuka → skrip di bawah `release/win-unpacked/resources/` → file cadangan (`*.bak`, `*.backup-*`) di direktori konfigurasi software target itu sendiri.
 
 ---
 
-## 14. 版本、联系与说明
+## 13. Batas Keamanan dan Keterbatasan yang Diketahui
 
-| 项 | 值 |
+**Batas**
+
+- Program tidak terhubung ke internet (target 豆包 hanya mengakses `127.0.0.1:9222` di perangkat lokal).
+- Instalasi dan uninstal hanya memproses konten yang ditulis oleh alat ini; memori, aturan, dan pustaka skill milik pengguna tetap utuh, serta dipulihkan terlebih dahulu dari cadangan sebelum instalasi.
+- Node integration dinonaktifkan pada renderer layer, dan halaman entri dilengkapi CSP (`default-src 'self'`).
+- Paket instalasi tidak memiliki tanda tangan kode (code signing), sehingga Windows mungkin menampilkan peringatan SmartScreen.
+
+**Keterbatasan**
+
+- Hanya mendukung Windows; perilaku tray dan sudut jendela membulat bergantung pada subsistem desktop Windows (sudut membulat membutuhkan DWM Windows 11).
+- Struktur konfigurasi dapat berubah setelah software target memperbarui versinya; skrip mendeteksi berdasarkan direktori aktual dan akan menampilkan error yang jelas jika tidak terdeteksi alih-alih menebak path.
+- Target 豆包 bergantung pada port debug CDP; pembaruan klien berpotensi mengubah path API.
+- Set instruksi bawaan paket bersifat umum; menggantinya dengan teks yang kamu setel sendiri akan lebih sesuai dengan kebiasaan penggunaanmu.
+- Halaman «Memori» menyimpan file sumber di bawah `memory/`; untuk target yang sudah terinstal, perlu diinstal ulang atau software target di-restart agar perubahan berlaku.
+
+---
+
+## 14. Versi, Kontak, dan Catatan
+
+| Item | Nilai |
 |---|---|
-| 版本号 | 统一取 `package.json`，界面与安装包一致（当前 4.5.7） |
-| 交流群 | 1 群 764635322 · 2 群 1129853613（倘若一群人满可加二群） |
-| 中转站 | https://tuomi.club · 1 元 = 官方 20 元额度 · 注册即送 0.5 元平台额度（官方 10 元额度）试用 · `deepseek-v4.1-flash` 0.05 倍率 · 满血不限速 · 兑换码在站点「兑换码填写处」或「公告栏」获取购买链接 |
+| Nomor Versi | Diambil seragam dari `package.json`, konsisten antara antarmuka dan file installer (saat ini `4.5.7`) |
+| Grup Komunitas | Grup 1 `764635322` · Grup 2 `1129853613` (jika Grup 1 penuh, bisa bergabung ke Grup 2) |
+| Relay / Gateway API | `https://tuomi.club` · 1 yuan = kuota resmi 20 yuan · Gratis kuota platform 0,5 yuan saat mendaftar (kuota resmi 10 yuan) untuk uji coba · `deepseek-v4.1-flash` multiplier `0.05` · Kapasitas penuh tanpa batas kecepatan · Tautan pembelian kode penukaran dapat diambil di bagian «兑换码填写处» (kolom pengisian kode penukaran) atau «公告栏» (papan pengumuman) di situs |
 
-使用前请阅读程序「关于」页内的免责声明。本工具只负责把文本写入本机软件的配置位置，不改变目标软件本身，也不对其输出负责。
+Harap baca disclaimer pada halaman «Tentang» di dalam aplikasi sebelum digunakan. Alat ini hanya bertugas menulis teks ke lokasi konfigurasi perangkat lunak lokal, tidak mengubah perangkat lunak target itu sendiri, dan tidak bertanggung jawab atas output yang dihasilkan.
